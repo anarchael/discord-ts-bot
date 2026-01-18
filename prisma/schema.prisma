@@ -67,7 +67,7 @@ model FilteredWords {
   id        Int     @id @default(autoincrement())
   guild     Guilds  @relation(fields: [guild_id], references: [id], onDelete: Cascade)
   guild_id  String
-  word      String
+  word      String  @unique
   theme     String?
 
   

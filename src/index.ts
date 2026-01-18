@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Client, Collection, GatewayIntentBits } from 'discord.js';
 import { config } from "./config";
 import { CustomClient } from './types/customClient';
-import { FilteredWords, PrismaClient } from './generated/prisma/client';
+import { PrismaClient } from './generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
 const client = new Client({ intents: [
@@ -15,7 +15,7 @@ client.commands = new Collection();
 const connectionURL = new URL(process.env.DATABASE_URL!);
 const adapter = new PrismaMariaDb(connectionURL.toString());
 client.prisma = new PrismaClient({ adapter });
-client.filteredWords = new Collection<string, FilteredWords[]>()
+client.filteredWords = new Collection();
 const foldersPath = path.join(__dirname, 'commands');
 const commandFiles = fs.readdirSync(foldersPath).filter(file => file.endsWith('.ts'));
 

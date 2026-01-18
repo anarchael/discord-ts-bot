@@ -2,7 +2,7 @@ import { ChannelType, Colors, Events, Guild, Message, TextChannel } from "discor
 import { CustomClient } from "../types/customClient";
 import { PrismaClient, Guilds } from "../generated/prisma/client";
 
-async function getTextChannel(logChannelId : string , guild : Guild, prisma : PrismaClient) : Promise<TextChannel | null> {
+async function getTextChannelById(logChannelId : string , guild : Guild, prisma : PrismaClient) : Promise<TextChannel | null> {
     let textChannel : TextChannel | null = null;
     if (logChannelId == null) {
         await guild.channels.create({ type: ChannelType.GuildText, name: "log-channel"}).then((channel) => {
@@ -16,7 +16,7 @@ async function getTextChannel(logChannelId : string , guild : Guild, prisma : Pr
         await guild.channels.fetch(logChannelId).then(async (channel) => await (textChannel = channel as TextChannel))
         .catch((_) => guild.channels.create({ type: ChannelType.GuildText, name: "log-channel"}).then(async (channel) => {
             textChannel = channel;
-            prisma.guilds.update({
+            await prisma.guilds.update({
                 where : {id : guild.id},
                 data: {log_channel: textChannel.id}
             })
@@ -34,11 +34,11 @@ module.exports = {
         const guild : Guild = message.guild; 
         const prisma : PrismaClient = (message.client as CustomClient).prisma
         const guildSettings : Guilds | null  = await prisma.guilds.findUnique({ where : { id : message.guildId}})
-
+        if (guildSettings == null || guildSettings.log_channel == null) return;
+        const logChannelId : string = guildSettings.log_channel;
         client.filteredWords.get(message.guildId)?.forEach(async (entry) => {
-            if (guildSettings == null || guildSettings.log_channel == null) return;
             if (message.content.includes(entry.word)) {
-                const logChannel : TextChannel | null = await getTextChannel(guildSettings.log_channel, guild, prisma);
+                const logChannel : TextChannel | null = await getTextChannelById(logChannelId, guild, prisma);
                 let avatarUrl : string | null = messageAuthor.avatarURL()
                 if (logChannel == null || avatarUrl == null) return;
                 logChannel.send({
