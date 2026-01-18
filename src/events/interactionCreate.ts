@@ -1,5 +1,5 @@
 import { Events, Interaction } from "discord.js";
-import { CustomClient } from "../types/CustomClient";
+import { CustomClient } from "../types/customClient";
 
 module.exports = {
 	name: Events.InteractionCreate,
@@ -12,7 +12,7 @@ module.exports = {
 			console.error(`No command matching ${interaction.commandName} was found.`);
 			return;
 		}
-
+		
 		try {
 			await command.execute(interaction);
 		} catch (error) {

@@ -2,11 +2,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Client, Collection, GatewayIntentBits } from 'discord.js';
 import { config } from "./config";
-import { CustomClient } from './types/CustomClient';
+import { CustomClient } from './types/customClient';
+import { FilteredWords, PrismaClient } from './generated/prisma/client';
+import { PrismaMariaDb } from '@prisma/adapter-mariadb';
 
-const client = new Client({ intents: [GatewayIntentBits.Guilds] }) as CustomClient;
+const client = new Client({ intents: [
+	GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent,
+	GatewayIntentBits.GuildScheduledEvents
+]}) as CustomClient;
 
 client.commands = new Collection();
+const connectionURL = new URL(process.env.DATABASE_URL!);
+const adapter = new PrismaMariaDb(connectionURL.toString());
+client.prisma = new PrismaClient({ adapter });
+client.filteredWords = new Collection<string, FilteredWords[]>()
 const foldersPath = path.join(__dirname, 'commands');
 const commandFiles = fs.readdirSync(foldersPath).filter(file => file.endsWith('.ts'));
 

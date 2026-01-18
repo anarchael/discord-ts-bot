@@ -1,0 +1,76 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Guilds {
+  id            String    @id @unique
+  name          String
+  log_channel   String?   
+  forum_channel String?
+  admin_channel String?
+
+  events        Events[]
+  members_interested  MembersInterested[] @relation("_GuildsToMembers")
+  filtered_words  FilteredWords[]
+
+  @@map("guilds")
+}
+
+model Events {
+  id            String    @id @unique
+  guild         Guilds     @relation(fields: [guild_id], references: [id], onDelete: Cascade)
+  guild_id      String
+  name          String
+  description   String?
+  start_date    DateTime  @default(now())
+  end_date      DateTime?
+  location      String?
+
+  members    MembersInterested[]  @relation("_EventsToMembers")
+  required_roles    RequiredRoles[]
+
+  @@map("events")
+}
+
+model MembersInterested {
+  id        Int     @id @unique
+  member_id String
+
+  guild   Guilds[]    @relation("_GuildsToMembers")
+  events  Events[]    @relation("_EventsToMembers")
+
+  @@map("members_interested")
+}
+
+model RequiredRoles {
+  id    Int   @id
+  event_id  String
+  role_id   String
+
+  event   Events    @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@map("required_roles")
+}
+
+model FilteredWords {
+  id        Int     @id @default(autoincrement())
+  guild     Guilds  @relation(fields: [guild_id], references: [id], onDelete: Cascade)
+  guild_id  String
+  word      String
+  theme     String?
+
+  
+
+  @@map("filtered_words")
+}
